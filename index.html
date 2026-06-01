@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forgo — Subscription Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<meta property="og:title" content="Forgo — Subscription Manager">
+<meta property="og:description" content="Manage your subscriptions efficiently.">
+<meta property="og:image" content="https://forgo-cf837.web.app/logo.svg">
+<meta property="og:url" content="https://forgo-cf837.web.app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://forgo-cf837.web.app/logo.svg">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+  <h1 style="font-size:42px;font-weight:600;letter-spacing:-1px;color:var(--green);">Forgo</h1>
+  <p style="color:var(--text3);font-size:16px;">Manage your subscriptions efficiently.</p>
+  <button id="login-btn" style="padding:14px 28px;border-radius:12px;background:white;color:black;font-weight:600;font-size:15px;cursor:pointer;border:none;display:flex;align-items:center;gap:10px;">
+    <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
+    Sign in with Google
+  </button>
+  <div id="login-error" style="color:var(--red);font-size:14px;margin-top:10px;"></div>
+</div>
+
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">Forgo</div>
+  <button class="nav-btn active" onclick="switchView('dashboard')" title="">
+    ⊞ <span class="tooltip">Dashboard</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('services')" title="">
+  ⊠ <span class="tooltip">Services</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('analytics')" title="">
+    ◫ <span class="tooltip">Analytics</span>
+  </button>
+  
+  <div class="sidebar-spacer"></div>
+  <button class="nav-btn" onclick="window.logoutUser()" title="Logout">
+    ⎋ <span class="tooltip">Logout</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('settings')" title="Settings">
+
+    ⚙ <span class="tooltip">Settings</span>
+  </button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 id="view-title">Dashboard</h1>
+      <p id="view-sub">Track all your subscriptions</p>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span style="font-size:14px;color:var(--text3)">⌕</span>
+        <input type="text" id="search-input" placeholder="Search subscriptions…" oninput="filterCards()">
+      </div>
+      <button class="icon-btn" id="notif-btn" onclick="toggleNotif()">
+        🔔 <span class="notif-dot" id="notif-dot"></span>
+      </button>
+      <button class="add-btn" onclick="openAdd()">
+        + Add Subscription
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <!-- Alert bar -->
+      <div class="alert-bar" id="alert-bar" style="display:none">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-text">
+          <div class="alert-title" id="alert-title"></div>
+          <div class="alert-desc" id="alert-desc"></div>
+        </div>
+        <button class="alert-dismiss" onclick="document.getElementById('alert-bar').style.display='none'">✕</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">MONTHLY SPEND</span>
+          <span class="stat-value green" id="stat-monthly">$0.00</span>
+          <span class="stat-sub">across all active</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">YEARLY TOTAL</span>
+          <span class="stat-value" id="stat-yearly">$0.00</span>
+          <span class="stat-sub">projected</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">ACTIVE SUBSCRIPTIONS</span>
+          <span class="stat-value" id="stat-active">0</span>
+          <span class="stat-sub">currently tracking</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">RENEWALS THIS WEEK</span>
+          <span class="stat-value amber" id="stat-renewals">0</span>
+          <span class="stat-sub">upcoming</span>
+        </div>
+      </div>
+
+      <!-- Upcoming / Trial -->
+      <div class="section-header">
+        <span class="section-title">YOUR SUBSCRIPTIONS</span>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-tab" onclick="setFilter('active',this)">Active</button>
+          <button class="filter-tab" onclick="setFilter('trial',this)">Free Trial</button>
+          <button class="filter-tab" onclick="setFilter('paused',this)">Paused</button>
+        </div>
+      </div>
+
+      <div class="sub-grid" id="sub-grid">
+        <!-- cards injected here -->
+      </div>
+
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No subscriptions yet</div>
+        <div class="empty-sub">Click "Add Subscription" to start tracking</div>
+      </div>
+    </div>
+
+    <!-- SERVICES VIEW -->
+    <div class="view" id="view-services">
+      <div class="section-header" style="margin-bottom:20px">
+        <span class="section-title">ALL SERVICES</span>
+      </div>
+      <div class="sub-grid" id="services-grid"></div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div class="view" id="view-analytics">
+      <div class="stats-row" style="margin-bottom:24px">
+        <div class="stat-card">
+          <span class="stat-label">BIGGEST SPEND</span>
+          <span class="stat-value red" id="an-biggest">—</span>
+          <span class="stat-sub" id="an-biggest-name">none</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">FREE TRIALS</span>
+          <span class="stat-value amber" id="an-trials">0</span>
+          <span class="stat-sub">ending soon</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">COULD SAVE</span>
+          <span class="stat-value green" id="an-save">$0</span>
+          <span class="stat-sub">by pausing unused</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">PAUSED</span>
+          <span class="stat-value" id="an-paused">0</span>
+          <span class="stat-sub">not billing</span>
+        </div>
+      </div>
+
+      <div class="section-header"><span class="section-title">MONTHLY SPEND BY MONTH</span></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px">
+        <div class="chart-row" id="spend-chart"></div>
+      </div>
+
+      <div class="section-header"><span class="section-title">SPENDING BREAKDOWN</span></div>
+      <div id="breakdown-list" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden"></div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="view-settings">
+      <div class="settings-section">
+        <div class="settings-title">Notifications</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Browser Notifications</div>
+              <div class="settings-row-sub">Get alerts in your browser</div>
+            </div>
+            <button class="toggle on" id="toggle-browser" onclick="toggleSetting(this,'browser')"></button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Free Trial Expiry Alert</div>
+              <div class="settings-row-sub">3 days before trial ends</div>
+            </div>
+            <button class="toggle on" id="toggle-trial" onclick="toggleSetting(this,'trial')"></button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Auto-renewal Warning</div>
+              <div class="settings-row-sub">7 days before next billing</div>
+            </div>
+            <button class="toggle on" id="toggle-renew" onclick="toggleSetting(this,'renew')"></button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Price Change Alert</div>
+              <div class="settings-row-sub">When subscription price changes</div>
+            </div>
+            <button class="toggle" id="toggle-price" onclick="toggleSetting(this,'price')"></button>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Preferences</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Currency</div>
+              <div class="settings-row-sub">Display currency for amounts</div>
+            </div>
+            <select class="form-select" style="width:120px" onchange="changeCurrency(this.value)">
+              <option value="$" selected>USD ($)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+              <option value="¥">JPY (¥)</option>
+              <option value="₹">INR (₹)</option>
+              <option value="৳">BDT (৳)</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Default Billing Cycle</div>
+              <div class="settings-row-sub">Used when adding new subscriptions</div>
+            </div>
+            <select class="form-select" style="width:120px" id="default-cycle">
+              <option value="month">Monthly</option>
+              <option value="year">Yearly</option>
+              <option value="week">Weekly</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Data</div>
+        <div class="settings-card">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Export Data</div>
+              <div class="settings-row-sub">Download all subscriptions as JSON</div>
+            </div>
+            <button class="btn-secondary" style="font-size:13px" onclick="exportData()">Export</button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Clear All Data</div>
+              <div class="settings-row-sub">Delete all tracked subscriptions</div>
+            </div>
+            <button class="btn-danger" style="font-size:13px;padding:8px 14px" onclick="clearAll()">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-header">
+    <span>Notifications</span>
+    <button onclick="markAllRead()" style="font-size:11px;color:var(--green);background:none;border:none;cursor:pointer">Mark all read</button>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Add Subscription</span>
+      <button class="modal-close" onclick="closeAdd()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">SERVICE NAME *</label>
+          <input class="form-input" id="f-name" placeholder="e.g. Netflix" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WEBSITE URL</label>
+          <input class="form-input" id="f-url" placeholder="https://netflix.com" type="url">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">AMOUNT *</label>
+          <input class="form-input" id="f-amount" placeholder="9.99" type="number" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">BILLING CYCLE</label>
+          <select class="form-select" id="f-cycle">
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+            <option value="week">Weekly</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">PLAN / TIER</label>
+          <input class="form-input" id="f-plan" placeholder="e.g. Premium" type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">NEXT BILLING DATE *</label>
+          <input class="form-input" id="f-date" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ICON</label>
+        <div class="emoji-picker" id="emoji-picker">
+          <div class="emoji-opt selected" onclick="selectEmoji(this,'📺')">📺</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎵')">🎵</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'📦')">📦</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'☁️')">☁️</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🎮')">🎮</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'📰')">📰</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'💼')">💼</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🔒')">🔒</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🤖')">🤖</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'🏋️')">🏋️</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'📱')">📱</div>
+          <div class="emoji-opt" onclick="selectEmoji(this,'✏️')">✏️</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">COLOR</label>
+        <div class="color-picker" id="color-picker">
+          <div class="color-swatch selected" style="background:#3dd68c" onclick="selectColor(this,'#3dd68c')"></div>
+          <div class="color-swatch" style="background:#4fa3e0" onclick="selectColor(this,'#4fa3e0')"></div>
+          <div class="color-swatch" style="background:#f5a623" onclick="selectColor(this,'#f5a623')"></div>
+          <div class="color-swatch" style="background:#ff5a5a" onclick="selectColor(this,'#ff5a5a')"></div>
+          <div class="color-swatch" style="background:#a78bfa" onclick="selectColor(this,'#a78bfa')"></div>
+          <div class="color-swatch" style="background:#f472b6" onclick="selectColor(this,'#f472b6')"></div>
+          <div class="color-swatch" style="background:#fb923c" onclick="selectColor(this,'#fb923c')"></div>
+          <div class="color-swatch" style="background:#34d399" onclick="selectColor(this,'#34d399')"></div>
+        </div>
+      </div>
+      <div class="trial-section">
+        <div class="trial-toggle-row">
+          <div>
+            <div class="trial-label">⏱ Free Trial Mode</div>
+            <div class="trial-sub">Track trial end date — get alerted before auto-charge</div>
+          </div>
+          <button class="toggle" id="trial-toggle" onclick="toggleTrial()"></button>
+        </div>
+        <div id="trial-date-wrap" style="display:none">
+          <label class="form-label" style="color:var(--text3)">TRIAL ENDS ON</label>
+          <input class="form-input" id="f-trial-date" type="date" style="margin-top:6px">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">NOTES</label>
+        <input class="form-input" id="f-notes" placeholder="e.g. Shared with family" type="text">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger" id="modal-delete-btn" style="display:none;margin-right:auto" onclick="deleteCurrentSub()">Delete</button>
+      <button class="btn-secondary" onclick="closeAdd()">Cancel</button>
+      <button class="btn-primary" onclick="saveSub()">Save Subscription</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal" onclick="closeDetail()">
+  <div class="modal" onclick="event.stopPropagation()" id="detail-content" style="max-width:480px">
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
