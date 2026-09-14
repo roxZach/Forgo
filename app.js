@@ -69,6 +69,28 @@ async function save() {
 
 function cur() { return settings.currency || '$'; }
 
+// Lightweight tween for stat numbers — skipped entirely when the user prefers reduced motion.
+const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const countState = {};
+function animateNumber(id, target, prefix = '', decimals = 2) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (reduceMotion()) { el.textContent = prefix + target.toFixed(decimals); countState[id] = target; return; }
+  const start = countState[id] ?? 0;
+  if (start === target) { el.textContent = prefix + target.toFixed(decimals); return; }
+  const startTime = performance.now();
+  const dur = 450;
+  cancelAnimationFrame(el._raf);
+  function tick(now) {
+    const p = Math.min(1, (now - startTime) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = prefix + (start + (target - start) * eased).toFixed(decimals);
+    if (p < 1) { el._raf = requestAnimationFrame(tick); }
+    else { el.textContent = prefix + target.toFixed(decimals); countState[id] = target; }
+  }
+  el._raf = requestAnimationFrame(tick);
+}
+
 // NOTIFICATIONS ENGINE
 function buildNotifications() {
   notifications = [];
@@ -169,10 +191,10 @@ function updateStats() {
     return d >= 0 && d <= 7;
   }).length;
 
-  document.getElementById('stat-monthly').textContent = cur() + monthly.toFixed(2);
-  document.getElementById('stat-yearly').textContent = cur() + yearly.toFixed(2);
-  document.getElementById('stat-active').textContent = active.length;
-  document.getElementById('stat-renewals').textContent = renewals;
+  animateNumber('stat-monthly', monthly, cur(), 2);
+  animateNumber('stat-yearly', yearly, cur(), 2);
+  animateNumber('stat-active', active.length, '', 0);
+  animateNumber('stat-renewals', renewals, '', 0);
 
   // analytics
   let biggest = null, biggestAmt = 0;
@@ -526,9 +548,9 @@ window.openDetail = function openDetail(id) {
 
   document.getElementById('detail-content').innerHTML = `
     <div class="modal-header">
-      <button class="modal-close" onclick="closeDetail()">←</button>
+      <button class="modal-close" onclick="closeDetail()" aria-label="Back"><svg class="icon icon-stroke" style="width:16px;height:16px"><use href="#icon-arrow-left"/></svg></button>
       <span style="font-size:15px;font-weight:600">${s.name}</span>
-      <button class="modal-close" onclick="openEdit('${s.id}');closeDetail()">✎</button>
+      <button class="modal-close" onclick="openEdit('${s.id}');closeDetail()" aria-label="Edit"><svg class="icon icon-stroke" style="width:16px;height:16px"><use href="#icon-edit"/></svg></button>
     </div>
     <div class="detail-hero">
       ${s.url ? `<img src="https://logo.clearbit.com/${s.url.replace('https://', '').replace('http://', '').split('/')[0]}" class="real-logo" style="width:56px;height:56px;border-radius:14px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
@@ -568,14 +590,14 @@ window.openDetail = function openDetail(id) {
       </div>
       ${s.notes ? `<div class="info-cell" style="grid-column:1/-1"><div class="info-cell-label">Notes</div><div class="info-cell-val">${s.notes}</div></div>` : ''}
     </div>
-    <div style="padding:0 24px 12px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Upgrade or Downgrade Plan</div>
+    <div style="padding:0 24px 12px;font-size:12px;color:var(--text2);font-weight:600">Upgrade or downgrade plan</div>
     <div class="plan-switcher">
       ${plans.map(p => `<div class="plan-opt ${p.selected?'selected':''}">
         <div class="plan-opt-name">${p.name}</div>
         <div class="plan-opt-price">${cur()}${p.price}</div>
       </div>`).join('')}
     </div>
-    <div style="padding:0 24px 12px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Billing Cycle</div>
+    <div style="padding:0 24px 12px;font-size:12px;color:var(--text2);font-weight:600">Billing cycle</div>
     <div style="display:flex;gap:8px;padding:0 24px 20px">
       ${['week','month','year'].map(c => `<button onclick="changeCycle('${s.id}','${c}')" style="flex:1;padding:10px;border-radius:10px;border:1px solid ${s.cycle===c?'var(--green)':'var(--border)'};background:${s.cycle===c?'var(--green-dim)':'var(--bg3)'};color:${s.cycle===c?'var(--green)':'var(--text2)'};font-family:var(--font);font-size:13px;cursor:pointer;font-weight:${s.cycle===c?'600':'400'}">${c.charAt(0).toUpperCase()+c.slice(1)}ly</button>`).join('')}
     </div>
@@ -633,6 +655,20 @@ function toast(msg, type = '') {
 // CLOSE MODALS ON OVERLAY CLICK
 document.getElementById('add-modal').addEventListener('click', function(e) {
   if (e.target === this) closeAdd();
+});
+
+// CARD SPOTLIGHT — tracks the pointer per-card via delegation so it survives re-renders
+['sub-grid', 'services-grid'].forEach(gridId => {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const card = e.target.closest('.sub-card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
 });
 
 // INIT

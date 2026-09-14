@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Forgo — Subscription Manager</title>
+<meta name="theme-color" content="#0a0c0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forgo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
 <meta property="og:title" content="Forgo — Subscription Manager">
@@ -14,42 +20,59 @@
 <meta property="og:url" content="https://forgo-cf837.web.app">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://forgo-cf837.web.app/logo.svg">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
+<!-- ICON SPRITE (referenced via <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 13l10 5 10-5"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9c.03.62.36 1.19 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  </defs>
+</svg>
+
 <!-- LOGIN OVERLAY -->
-<div id="login-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
-  <h1 style="font-size:42px;font-weight:600;letter-spacing:-1px;color:var(--green);">Forgo</h1>
-  <p style="color:var(--text3);font-size:16px;">Manage your subscriptions efficiently.</p>
-  <button id="login-btn" style="padding:14px 28px;border-radius:12px;background:white;color:black;font-weight:600;font-size:15px;cursor:pointer;border:none;display:flex;align-items:center;gap:10px;">
+<div id="login-overlay" class="login-overlay">
+  <div class="login-mark">F</div>
+  <h1 class="login-title">Forgo</h1>
+  <p class="login-sub">Track every subscription, trial, and renewal in one calm place.</p>
+  <button id="login-btn" class="login-btn">
     <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/><path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/><path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/><path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/></svg>
     Sign in with Google
   </button>
-  <div id="login-error" style="color:var(--red);font-size:14px;margin-top:10px;"></div>
+  <div id="login-error" class="login-error"></div>
 </div>
 
 
 <!-- SIDEBAR -->
-<nav class="sidebar">
+<nav class="sidebar" aria-label="Primary">
   <div class="sidebar-logo">Forgo</div>
-  <button class="nav-btn active" onclick="switchView('dashboard')" title="">
-    ⊞ <span class="tooltip">Dashboard</span>
+  <button class="nav-btn active" onclick="switchView('dashboard')" aria-label="Dashboard">
+    <svg class="icon icon-stroke"><use href="#icon-grid"/></svg> <span class="tooltip">Dashboard</span>
   </button>
-  <button class="nav-btn" onclick="switchView('services')" title="">
-  ⊠ <span class="tooltip">Services</span>
+  <button class="nav-btn" onclick="switchView('services')" aria-label="Services">
+    <svg class="icon icon-stroke"><use href="#icon-layers"/></svg> <span class="tooltip">Services</span>
   </button>
-  <button class="nav-btn" onclick="switchView('analytics')" title="">
-    ◫ <span class="tooltip">Analytics</span>
+  <button class="nav-btn" onclick="switchView('analytics')" aria-label="Analytics">
+    <svg class="icon icon-stroke"><use href="#icon-chart"/></svg> <span class="tooltip">Analytics</span>
   </button>
-  
-  <div class="sidebar-spacer"></div>
-  <button class="nav-btn" onclick="window.logoutUser()" title="Logout">
-    ⎋ <span class="tooltip">Logout</span>
-  </button>
-  <button class="nav-btn" onclick="switchView('settings')" title="Settings">
 
-    ⚙ <span class="tooltip">Settings</span>
+  <div class="sidebar-spacer"></div>
+  <button class="nav-btn" onclick="window.logoutUser()" aria-label="Logout">
+    <svg class="icon icon-stroke"><use href="#icon-logout"/></svg> <span class="tooltip">Logout</span>
+  </button>
+  <button class="nav-btn" onclick="switchView('settings')" aria-label="Settings">
+    <svg class="icon icon-stroke"><use href="#icon-settings"/></svg> <span class="tooltip">Settings</span>
   </button>
 </nav>
 
@@ -63,14 +86,15 @@
     </div>
     <div class="topbar-right">
       <div class="search-box">
-        <span style="font-size:14px;color:var(--text3)">⌕</span>
-        <input type="text" id="search-input" placeholder="Search subscriptions…" oninput="filterCards()">
+        <svg class="icon icon-stroke"><use href="#icon-search"/></svg>
+        <input type="text" id="search-input" placeholder="Search subscriptions…" oninput="filterCards()" aria-label="Search subscriptions">
       </div>
-      <button class="icon-btn" id="notif-btn" onclick="toggleNotif()">
-        🔔 <span class="notif-dot" id="notif-dot"></span>
+      <button class="icon-btn" id="notif-btn" onclick="toggleNotif()" aria-label="Notifications">
+        <svg class="icon icon-stroke"><use href="#icon-bell"/></svg>
+        <span class="notif-dot" id="notif-dot"></span>
       </button>
       <button class="add-btn" onclick="openAdd()">
-        + Add Subscription
+        <svg class="icon icon-stroke"><use href="#icon-plus"/></svg><span>Add Subscription</span>
       </button>
     </div>
   </header>
@@ -85,28 +109,30 @@
           <div class="alert-title" id="alert-title"></div>
           <div class="alert-desc" id="alert-desc"></div>
         </div>
-        <button class="alert-dismiss" onclick="document.getElementById('alert-bar').style.display='none'">✕</button>
+        <button class="alert-dismiss" onclick="document.getElementById('alert-bar').style.display='none'" aria-label="Dismiss">
+          <svg class="icon icon-stroke" style="width:16px;height:16px"><use href="#icon-x"/></svg>
+        </button>
       </div>
 
       <!-- Stats -->
       <div class="stats-row">
-        <div class="stat-card">
-          <span class="stat-label">MONTHLY SPEND</span>
+        <div class="stat-card" style="--stat-accent:var(--green)">
+          <span class="stat-label">Monthly spend</span>
           <span class="stat-value green" id="stat-monthly">$0.00</span>
           <span class="stat-sub">across all active</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">YEARLY TOTAL</span>
+        <div class="stat-card" style="--stat-accent:var(--blue)">
+          <span class="stat-label">Yearly total</span>
           <span class="stat-value" id="stat-yearly">$0.00</span>
           <span class="stat-sub">projected</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">ACTIVE SUBSCRIPTIONS</span>
+        <div class="stat-card" style="--stat-accent:var(--text2)">
+          <span class="stat-label">Active subscriptions</span>
           <span class="stat-value" id="stat-active">0</span>
           <span class="stat-sub">currently tracking</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">RENEWALS THIS WEEK</span>
+        <div class="stat-card" style="--stat-accent:var(--amber)">
+          <span class="stat-label">Renewals this week</span>
           <span class="stat-value amber" id="stat-renewals">0</span>
           <span class="stat-sub">upcoming</span>
         </div>
@@ -114,7 +140,7 @@
 
       <!-- Upcoming / Trial -->
       <div class="section-header">
-        <span class="section-title">YOUR SUBSCRIPTIONS</span>
+        <span class="section-title">Your subscriptions</span>
         <div class="filter-tabs">
           <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
           <button class="filter-tab" onclick="setFilter('active',this)">Active</button>
@@ -137,7 +163,7 @@
     <!-- SERVICES VIEW -->
     <div class="view" id="view-services">
       <div class="section-header" style="margin-bottom:20px">
-        <span class="section-title">ALL SERVICES</span>
+        <span class="section-title">All services</span>
       </div>
       <div class="sub-grid" id="services-grid"></div>
     </div>
@@ -145,34 +171,34 @@
     <!-- ANALYTICS VIEW -->
     <div class="view" id="view-analytics">
       <div class="stats-row" style="margin-bottom:24px">
-        <div class="stat-card">
-          <span class="stat-label">BIGGEST SPEND</span>
+        <div class="stat-card" style="--stat-accent:var(--red)">
+          <span class="stat-label">Biggest spend</span>
           <span class="stat-value red" id="an-biggest">—</span>
           <span class="stat-sub" id="an-biggest-name">none</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">FREE TRIALS</span>
+        <div class="stat-card" style="--stat-accent:var(--amber)">
+          <span class="stat-label">Free trials</span>
           <span class="stat-value amber" id="an-trials">0</span>
           <span class="stat-sub">ending soon</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">COULD SAVE</span>
+        <div class="stat-card" style="--stat-accent:var(--green)">
+          <span class="stat-label">Could save</span>
           <span class="stat-value green" id="an-save">$0</span>
           <span class="stat-sub">by pausing unused</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">PAUSED</span>
+        <div class="stat-card" style="--stat-accent:var(--text2)">
+          <span class="stat-label">Paused</span>
           <span class="stat-value" id="an-paused">0</span>
           <span class="stat-sub">not billing</span>
         </div>
       </div>
 
-      <div class="section-header"><span class="section-title">MONTHLY SPEND BY MONTH</span></div>
+      <div class="section-header"><span class="section-title">Monthly spend by month</span></div>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px">
         <div class="chart-row" id="spend-chart"></div>
       </div>
 
-      <div class="section-header"><span class="section-title">SPENDING BREAKDOWN</span></div>
+      <div class="section-header"><span class="section-title">Spending breakdown</span></div>
       <div id="breakdown-list" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden"></div>
     </div>
 
@@ -278,26 +304,28 @@
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-header">
       <span class="modal-title" id="modal-title">Add Subscription</span>
-      <button class="modal-close" onclick="closeAdd()">✕</button>
+      <button class="modal-close" onclick="closeAdd()" aria-label="Close">
+        <svg class="icon icon-stroke" style="width:16px;height:16px"><use href="#icon-x"/></svg>
+      </button>
     </div>
     <div class="modal-body">
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">SERVICE NAME *</label>
+          <label class="form-label">Service name *</label>
           <input class="form-input" id="f-name" placeholder="e.g. Netflix" type="text">
         </div>
         <div class="form-group">
-          <label class="form-label">WEBSITE URL</label>
+          <label class="form-label">Website URL</label>
           <input class="form-input" id="f-url" placeholder="https://netflix.com" type="url">
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">AMOUNT *</label>
+          <label class="form-label">Amount *</label>
           <input class="form-input" id="f-amount" placeholder="9.99" type="number" step="0.01" min="0">
         </div>
         <div class="form-group">
-          <label class="form-label">BILLING CYCLE</label>
+          <label class="form-label">Billing cycle</label>
           <select class="form-select" id="f-cycle">
             <option value="month">Monthly</option>
             <option value="year">Yearly</option>
@@ -307,16 +335,16 @@
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">PLAN / TIER</label>
+          <label class="form-label">Plan / tier</label>
           <input class="form-input" id="f-plan" placeholder="e.g. Premium" type="text">
         </div>
         <div class="form-group">
-          <label class="form-label">NEXT BILLING DATE *</label>
+          <label class="form-label">Next billing date *</label>
           <input class="form-input" id="f-date" type="date">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">ICON</label>
+        <label class="form-label">Icon</label>
         <div class="emoji-picker" id="emoji-picker">
           <div class="emoji-opt selected" onclick="selectEmoji(this,'📺')">📺</div>
           <div class="emoji-opt" onclick="selectEmoji(this,'🎵')">🎵</div>
@@ -333,7 +361,7 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">COLOR</label>
+        <label class="form-label">Color</label>
         <div class="color-picker" id="color-picker">
           <div class="color-swatch selected" style="background:#3dd68c" onclick="selectColor(this,'#3dd68c')"></div>
           <div class="color-swatch" style="background:#4fa3e0" onclick="selectColor(this,'#4fa3e0')"></div>
@@ -354,12 +382,12 @@
           <button class="toggle" id="trial-toggle" onclick="toggleTrial()"></button>
         </div>
         <div id="trial-date-wrap" style="display:none">
-          <label class="form-label" style="color:var(--text3)">TRIAL ENDS ON</label>
+          <label class="form-label" style="color:var(--text3)">Trial ends on</label>
           <input class="form-input" id="f-trial-date" type="date" style="margin-top:6px">
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">NOTES</label>
+        <label class="form-label">Notes</label>
         <input class="form-input" id="f-notes" placeholder="e.g. Shared with family" type="text">
       </div>
     </div>
@@ -380,6 +408,6 @@
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
